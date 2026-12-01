@@ -42,7 +42,7 @@ El entrenamiento no es monolítico. Se utiliza **Curriculum Learning** para guia
 
 | Hiperparámetro | Valor | Razón Técnica |
 | :--- | :---: | :--- |
-| `HIGH_PENALTY_WEIGHT` | **100** | Penalización masiva. Obliga a la red a "activarse" ante ecos >40 dBZ. |
+| `HIGH_PENALTY_WEIGHT` | **100** | Penalización masiva. Obliga a la red a "activarse" ante el eco: la máscara es `target > 0.5`, que en la normalización [−29, 65] dBZ equivale a **> 18 dBZ** (todo el eco, no solo los núcleos). |
 | `SSIM_WEIGHT` | **0.1** | Despreciable. Evita que el modelo colapse intentando perfeccionar bordes prematuramente. |
 | `LOSS_FUNCTION` | Huber + Weighted | Prioridad a minimizar el error numérico bruto. |
 
@@ -68,7 +68,7 @@ El entrenamiento no es monolítico. Se utiliza **Curriculum Learning** para guia
 **Objetivo:** Limpiar artefactos de fondo (ruido en capas bajas) y recuperar picos extremos de granizo.
 
 * **Duración:** 76 $\to$ 100+ Épocas.
-* **Optimizador:** `lr=1e-5` (Scheduler: `CosineAnnealing` para convergencia suave).
+* **Optimizador:** el yaml configura `lr=1e-5` con `CosineAnnealing`, pero el schedule efectivo fue un **coseno de `1e-4` a `1e-6`**: al reanudar se cargó el estado del optimizador de la fase 2, que trae `initial_lr = 1e-4`, y el scheduler arranca desde ahí. Verificado en el checkpoint de producción (`initial_lr = 1e-4`, `lr` final `= 1e-6`).
 
 | Hiperparámetro | Valor | Razón Técnica |
 | :--- | :---: | :--- |

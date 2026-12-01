@@ -19,7 +19,7 @@ model:
 
 training:
   epochs: 25 # +25 epochs
-  lr: 0.00001
+  lr: 0.00001  # effective schedule was cosine 1e-4 -> 1e-6: resuming loaded phase-2 optimizer state (initial_lr = 1e-4); see training/README.md
   weight_decay: 1e-5
   gradient_clip: 0.1 # Aggressive clipping
   save_dir: "checkpoints"
